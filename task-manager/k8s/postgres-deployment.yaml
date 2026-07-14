@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskmanager-postgres
+  labels:
+    app: taskmanager
+    component: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskmanager
+      component: postgres
+  template:
+    metadata:
+      labels:
+        app: taskmanager
+        component: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: taskmanager-db-secret
+            - configMapRef:
+                name: taskmanager-config
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: pgdata
+          persistentVolumeClaim:
+            claimName: taskmanager-postgres-pvc

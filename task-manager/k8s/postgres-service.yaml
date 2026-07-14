@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskmanager-postgres
+  labels:
+    app: taskmanager
+    component: postgres
+spec:
+  selector:
+    app: taskmanager
+    component: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

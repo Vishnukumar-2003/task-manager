@@ -4,13 +4,33 @@
     <title>Task Manager</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
+<div class="container">
+    <h1>Task Manager</h1>
 
-<h1>Task Manager</h1>
+    <form method="POST" action="{{ url_for('create_task') }}" class="task-form">
+        <input type="text" name="title" placeholder="Task title" required>
+        <input type="text" name="description" placeholder="Description (optional)">
+        <button type="submit">Add Task</button>
+    </form>
 
-<p>Welcome to my DevOps Project</p>
-
+    <ul class="task-list">
+        {% for task in tasks %}
+        <li class="{% if task.done %}done{% endif %}">
+            <span>{{ task.title }}{% if task.description %} - {{ task.description }}{% endif %}</span>
+            <div class="actions">
+                <form method="POST" action="{{ url_for('toggle_task', task_id=task.id) }}">
+                    <button type="submit" class="btn-toggle">{% if task.done %}Undo{% else %}Done{% endif %}</button>
+                </form>
+                <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}">
+                    <button type="submit" class="btn-delete">Delete</button>
+                </form>
+            </div>
+        </li>
+        {% else %}
+        <li class="empty">No tasks yet.</li>
+        {% endfor %}
+    </ul>
+</div>
 </body>
 </html>
-

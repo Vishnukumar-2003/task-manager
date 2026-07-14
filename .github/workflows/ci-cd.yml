@@ -1,0 +1,64 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        working-directory: task-manager
+        run: pip install -r requirements.txt pytest
+
+      - name: Run tests
+        working-directory: task-manager
+        run: pytest tests/ -v
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        working-directory: task-manager
+        run: docker build -t taskmanager:${{ github.sha }} .
+
+      - name: Test container health
+        working-directory: task-manager
+        run: |
+          docker run -d --name test-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=taskmanager postgres:16-alpine
+          docker run -d --name test-app \
+            --link test-db:db \
+            -e POSTGRES_HOST=db \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD=postgres \
+            -e POSTGRES_DB=taskmanager \
+            taskmanager:${{ github.sha }}
+          sleep 10
+          curl -f http://localhost:5000/healthz || (docker logs test-app && exit 1)
+          docker rm -f test-app test-db
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f task-manager/k8s/
+          kubectl rollout status deployment/taskmanager-app

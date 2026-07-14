@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.git/
+.gitignore
+docker-compose.yml
+k8s/
+*.md

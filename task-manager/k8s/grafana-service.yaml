@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskmanager-grafana
+  labels:
+    app: taskmanager
+    component: grafana
+spec:
+  type: LoadBalancer
+  selector:
+    app: taskmanager
+    component: grafana
+  ports:
+    - port: 3000
+      targetPort: 3000

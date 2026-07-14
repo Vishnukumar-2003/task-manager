@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskmanager-config
+  labels:
+    app: taskmanager
+data:
+  POSTGRES_DB: taskmanager
+  POSTGRES_PORT: "5432"
