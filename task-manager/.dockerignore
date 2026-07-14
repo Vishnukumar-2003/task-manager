@@ -7,3 +7,5 @@ __pycache__/
 docker-compose.yml
 k8s/
 *.md
+tests/
+.pytest_cache/
